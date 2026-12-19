@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">Watch Anime Free Online - AnimeSalt</title>
+  <meta name="description" id="metaDesc" content="Watch Hindi Dubbed Anime and Cartoons online in HD quality for free on AnimeSalt.">
+  <meta name="keywords" id="metaKeywords" content="Hindi Anime, Watch Anime Online, AnimeSalt, Hindi Dubbed Cartoons">
+  <meta name="robots" content="noai, noimageai">
+  <meta name="CCBot" content="nofollow">
+  <link rel="canonical" id="canonicalUrl" href="">
+
+  <meta property="og:title" id="ogTitle" content="Watch Anime Online - AnimeSalt">
+  <meta property="og:description" id="ogDesc" content="Stream latest Hindi dubbed anime episodes free.">
+  <meta property="og:image" id="ogImage" content="">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff3e55">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: #0b0c10; color: #ffffff; }
+    header { background: #14161f; padding: 15px 20px; border-bottom: 2px solid #ff3e55; }
+    .logo { font-size: 22px; font-weight: bold; color: #ff3e55; text-decoration: none; }
+    .logo span { color: #fff; }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 15px; }
+    .player-wrapper { position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 8px; overflow: hidden; }
+    .player-wrapper iframe, .player-wrapper video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+    .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 10px; }
+    .btn { background: #1f222e; color: #fff; border: 1px solid #333; padding: 8px 14px; border-radius: 5px; cursor: pointer; text-decoration: none; font-size: 14px; }
+    .btn:hover, .btn.active { background: #ff3e55; border-color: #ff3e55; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .download-btn { background: #00c853; border-color: #00c853; font-weight: bold; }
+    .download-btn:hover { background: #009624; border-color: #009624; }
+
+    .ad-center { display: flex; justify-content: center; align-items: center; margin: 15px 0; min-height: 50px; }
+    .server-box { background: #14161f; padding: 12px; border-radius: 8px; margin-top: 15px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    
+    .ep-section { background: #14161f; padding: 15px; border-radius: 8px; margin-top: 15px; }
+    .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; margin-top: 10px; }
+    .ep-btn { background: #1f222e; color: #fff; text-align: center; padding: 10px 5px; border-radius: 5px; text-decoration: none; font-weight: bold; border: 1px solid transparent; }
+    .ep-btn.watched { border-color: #00e676; color: #00e676; }
+    .ep-btn.active { background: #ff3e55; color: #fff; border-color: #ff3e55; }
+
+    .details { display: flex; gap: 15px; background: #14161f; padding: 15px; border-radius: 8px; margin-top: 15px; }
+    .details img { width: 110px; height: 160px; object-fit: cover; border-radius: 6px; }
+    .details p { color: #bbb; font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">← Anime<span>Salt</span></a>
+  </header>
+
+  <div class="container">
+    <h2 id="epHeading" style="margin-bottom: 10px; font-size: 18px;">Loading...</h2>
+
+    <div class="player-wrapper" id="playerBox"></div>
+
+    <div class="controls">
+      <div>
+        <button class="btn" id="prevBtn" onclick="changeEpisode(-1)">⏮ Prev Ep</button>
+        <button class="btn" id="nextBtn" onclick="changeEpisode(1)">Next Ep ⏭</button>
+      </div>
+      <!-- HILLTOPADS ZONE 4: नीचे href की जगह अपना HilltopAds Direct Link पेस्ट करें -->
+      <a href="YOUR_HILLTOPADS_DIRECT_LINK_HERE" target="_blank" rel="noopener" class="btn download-btn">⬇ Download Ep</a>
+    </div>
+
+    <!-- HILLTOPADS ZONE 2: यहाँ 300x250 Banner का Script पेस्ट करें -->
+    <div class="ad-center">
+      <!-- 300x250 Script यहाँ डालें -->
+    </div>
+
+    <div class="server-box" id="serverList">
+      <strong>Servers:</strong>
+    </div>
+
+    <div class="ep-section">
+      <h3>Episodes List</h3>
+      <div class="ep-grid" id="epGrid"></div>
+    </div>
+
+    <div class="details" id="animeDetails"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const animeId = params.get('id');
+    let currentEpNum = parseInt(params.get('ep')) || 1;
+
+    const anime = animeDatabase.find(a => a.id === animeId) || animeDatabase[0];
+    const epData = anime.episodes.find(e => e.ep === currentEpNum) || anime.episodes[0];
+
+    document.getElementById('epHeading').innerText = `${anime.title} - Episode ${epData.ep}: ${epData.title}`;
+
+    // Dynamic SEO Updater
+    const dynamicTitle = `Watch ${anime.title} Episode ${epData.ep} (${epData.title}) in ${anime.language} - AnimeSalt`;
+    const dynamicDesc = `Stream and download ${anime.title} Episode ${epData.ep} (${epData.title}) in ${anime.language} online free in HD. ${anime.description}`;
+    const dynamicKeywords = `${anime.title}, ${anime.title} Episode ${epData.ep}, Watch ${anime.title} ${anime.language}, ${anime.category} online`;
+    const currentCleanUrl = `${window.location.origin}${window.location.pathname}?id=${anime.id}&ep=${epData.ep}`;
+
+    document.title = dynamicTitle;
+    document.getElementById('metaDesc').setAttribute('content', dynamicDesc);
+    document.getElementById('metaKeywords').setAttribute('content', dynamicKeywords);
+    document.getElementById('canonicalUrl').setAttribute('href', currentCleanUrl);
+    document.getElementById('ogTitle').setAttribute('content', dynamicTitle);
+    document.getElementById('ogDesc').setAttribute('content', dynamicDesc);
+    document.getElementById('ogImage').setAttribute('content', anime.poster);
+
+    // Watch History Save
+    function saveToHistory(id, ep) {
+      let history = JSON.parse(localStorage.getItem('watchHistory')) || [];
+      history = history.filter(item => item.id !== id);
+      history.unshift({ id: id, ep: ep, updatedAt: Date.now() });
+      if (history.length > 10) history.pop();
+      localStorage.setItem('watchHistory', JSON.stringify(history));
+
+      let watchedEps = JSON.parse(localStorage.getItem('watched_' + id)) || [];
+      if (!watchedEps.includes(ep)) {
+        watchedEps.push(ep);
+        localStorage.setItem('watched_' + id, JSON.stringify(watchedEps));
+      }
+    }
+    saveToHistory(anime.id, epData.ep);
+
+    // Video Server Loader
+    function loadServer(server, btnElement) {
+      const playerBox = document.getElementById('playerBox');
+      if (server.type === 'video') {
+        playerBox.innerHTML = `<video controls autoplay playsinline><source src="${server.url}" type="video/mp4"></video>`;
+      } else {
+        playerBox.innerHTML = `<iframe src="${server.url}" allowfullscreen></iframe>`;
+      }
+      document.querySelectorAll('.server-btn').forEach(b => b.classList.remove('active'));
+      if (btnElement) btnElement.classList.add('active');
+    }
+
+    const serverList = document.getElementById('serverList');
+    epData.servers.forEach((srv, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn server-btn' + (index === 0 ? ' active' : '');
+      btn.innerText = srv.name;
+      btn.onclick = () => loadServer(srv, btn);
+      serverList.appendChild(btn);
+    });
+    loadServer(epData.servers[0]);
+
+    const watchedEps = JSON.parse(localStorage.getItem('watched_' + anime.id)) || [];
+    const epGrid = document.getElementById('epGrid');
+    anime.episodes.forEach(e => {
+      const isWatched = watchedEps.includes(e.ep) ? 'watched' : '';
+      const isActive = e.ep === epData.ep ? 'active' : '';
+      epGrid.innerHTML += `<a href="watch.html?id=${anime.id}&ep=${e.ep}" class="ep-btn ${isWatched} ${isActive}">${e.ep}</a>`;
+    });
+
+    document.getElementById('prevBtn').disabled = currentEpNum <= 1;
+    document.getElementById('nextBtn').disabled = currentEpNum >= anime.episodes.length;
+
+    function changeEpisode(step) {
+      window.location.href = `watch.html?id=${anime.id}&ep=${currentEpNum + step}`;
+    }
+
+    document.getElementById('animeDetails').innerHTML = `
+      <img src="${anime.poster}" alt="${anime.title}">
+      <div>
+        <h3>${anime.title}</h3>
+        <p><strong>Language:</strong> ${anime.language} | <strong>Rating:</strong> ★ ${anime.rating}</p>
+        <p>${anime.description}</p>
+      </div>
+    `;
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+  </script>
+
+  <!-- HILLTOPADS ZONE 3: यहाँ Video Slider का Script पेस्ट करें -->
+
+  <!-- HILLTOPADS ZONE 1: यहाँ In-Page Push का Script पेस्ट करें -->
+
+</body>
+</html>
