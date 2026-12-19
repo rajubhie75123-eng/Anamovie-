@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeSalt - Watch Hindi Anime & Cartoons Free</title>
+  <meta name="description" content="Watch Hindi Dubbed Anime and Cartoons online in HD quality for free on AnimeSalt.">
+  <meta name="robots" content="noai, noimageai">
+  <meta name="CCBot" content="nofollow">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff3e55">
+  <link rel="apple-touch-icon" href="icon.png">
+  
+  <!-- यहाँ HilltopAds का Site Verification Meta Tag पेस्ट करें -->
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: #0b0c10; color: #ffffff; }
+    
+    header { background: #14161f; padding: 15px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; border-bottom: 2px solid #ff3e55; gap: 10px; }
+    .logo { font-size: 24px; font-weight: bold; color: #ff3e55; text-decoration: none; }
+    .logo span { color: #fff; }
+    .search-box { padding: 8px 15px; border-radius: 20px; border: 1px solid #333; background: #1f222e; color: #fff; width: 220px; outline: none; }
+    
+    .filters { padding: 15px 20px; display: flex; gap: 10px; overflow-x: auto; }
+    .filter-btn { background: #1f222e; color: #ccc; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .filter-btn.active, .filter-btn:hover { background: #ff3e55; color: #fff; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .section-title { font-size: 20px; border-left: 4px solid #ff3e55; padding-left: 10px; }
+    .clear-btn { background: transparent; border: 1px solid #444; color: #aaa; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; margin-bottom: 25px; }
+    .card { background: #14161f; border-radius: 8px; overflow: hidden; text-decoration: none; color: #fff; transition: transform 0.2s; position: relative; }
+    .card:hover { transform: translateY(-5px); }
+    .card img { width: 100%; height: 230px; object-fit: cover; display: block; }
+    .badge { position: absolute; top: 8px; left: 8px; background: #ff3e55; font-size: 11px; padding: 3px 7px; border-radius: 4px; font-weight: bold; }
+    .ep-badge { position: absolute; bottom: 62px; left: 8px; background: rgba(0,0,0,0.85); color: #00e676; font-size: 11px; padding: 3px 7px; border-radius: 4px; font-weight: bold; border: 1px solid #00e676; }
+    .rating { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.8); color: #ffd700; font-size: 11px; padding: 3px 6px; border-radius: 4px; }
+    .card-info { padding: 10px; }
+    .card-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 12px; color: #999; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">Anime<span>Salt</span></a>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <button id="installBtn" style="display:none; background:#ff3e55; color:#fff; border:none; padding:8px 12px; border-radius:20px; font-weight:bold; cursor:pointer;">📲 Install App</button>
+      <input type="text" id="searchInput" class="search-box" placeholder="Anime खोजें..." onkeyup="filterAnime()">
+    </div>
+  </header>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setCategory('All', this)">All</button>
+    <button class="filter-btn" onclick="setCategory('Anime', this)">Anime</button>
+    <button class="filter-btn" onclick="setCategory('Cartoon', this)">Cartoon</button>
+    <button class="filter-btn" onclick="setCategory('Hindi', this)">Hindi Dub</button>
+  </div>
+
+  <div class="container">
+    <div id="continueSection" style="display: none;">
+      <div class="section-header">
+        <h2 class="section-title">Continue Watching</h2>
+        <button class="clear-btn" onclick="clearHistory()">Clear History</button>
+      </div>
+      <div class="grid" id="continueGrid"></div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title">Latest Uploads</h2>
+    </div>
+    <div class="grid" id="animeGrid"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    let currentCategory = 'All';
+
+    function loadContinueWatching() {
+      const history = JSON.parse(localStorage.getItem('watchHistory')) || [];
+      const section = document.getElementById('continueSection');
+      const grid = document.getElementById('continueGrid');
+      if (history.length === 0) { section.style.display = 'none'; return; }
+      section.style.display = 'block';
+      grid.innerHTML = '';
+      history.forEach(item => {
+        const anime = animeDatabase.find(a => a.id === item.id);
+        if (anime) {
+          grid.innerHTML += `
+            <a href="watch.html?id=${anime.id}&ep=${item.ep}" class="card">
+              <span class="badge">Resume</span>
+              <span class="ep-badge">▶ Ep ${item.ep}</span>
+              <img src="${anime.poster}" alt="${anime.title}" loading="lazy">
+              <div class="card-info">
+                <div class="card-title">${anime.title}</div>
+                <div class="card-meta">Continue Episode ${item.ep}</div>
+              </div>
+            </a>`;
+        }
+      });
+    }
+
+    function clearHistory() { localStorage.removeItem('watchHistory'); loadContinueWatching(); }
+
+    function renderGrid(list) {
+      const grid = document.getElementById('animeGrid');
+      grid.innerHTML = '';
+      list.forEach(anime => {
+        grid.innerHTML += `
+          <a href="watch.html?id=${anime.id}&ep=1" class="card">
+            <span class="badge">${anime.language}</span>
+            <span class="rating">★ ${anime.rating}</span>
+            <img src="${anime.poster}" alt="${anime.title}" loading="lazy">
+            <div class="card-info">
+              <div class="card-title">${anime.title}</div>
+              <div class="card-meta">${anime.category} • ${anime.episodes.length} Episodes</div>
+            </div>
+          </a>`;
+      });
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterAnime();
+    }
+
+    function filterAnime() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = animeDatabase.filter(item => {
+        const matchesSearch = item.title.toLowerCase().includes(query);
+        const matchesCat = currentCategory === 'All' || item.category === currentCategory || item.language.includes(currentCategory);
+        return matchesSearch && matchesCat;
+      });
+      renderGrid(filtered);
+    }
+
+    loadContinueWatching();
+    renderGrid(animeDatabase);
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-block';
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') installBtn.style.display = 'none';
+          deferredPrompt = null;
+        }
+      });
+    }
+  </script>
+
+  <!-- HILLTOPADS ZONE 1: यहाँ In-Page Push का Script पेस्ट करें -->
+
+</body>
+</html>
