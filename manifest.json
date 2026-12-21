@@ -1,0 +1,26 @@
+*`manifest.json`:**
+```json
+{
+  "name": "Anime Stream - Hindi, Tamil & Telugu Dub",
+  "short_name": "AnimeStream",
+  "description": "Watch anime series and movies in Hindi, Tamil, Telugu, and English Sub.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#ff4757",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2503/2503508.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2503/2503508.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
