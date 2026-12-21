@@ -1,0 +1,246 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Bulk data.js & Sitemap Generator</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --accent: #ff4757;
+      --green: #2ed573;
+      --text: #f1f2f6;
+      --muted: #a4b0be;
+      --border: #2f3542;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: auto; }
+    h1 { font-size: 1.4rem; margin-bottom: 16px; color: var(--accent); }
+    h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (min-width: 650px) {
+      .row-2 { grid-template-columns: 1fr 1fr; }
+      .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: #12141c; border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 6px; font-size: 0.9rem;
+    }
+    textarea { resize: vertical; font-family: monospace; font-size: 0.82rem; line-height: 1.4; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .search-bar { display: flex; gap: 8px; }
+    button {
+      background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
+    button.copy-btn { background: var(--green); color: #0f1117; }
+    button:active { transform: scale(0.98); }
+
+    .mal-results { display: flex; gap: 10px; overflow-x: auto; margin-top: 10px; }
+    .mal-item {
+      display: flex; align-items: center; gap: 8px; background: #12141c;
+      border: 1px solid var(--border); padding: 6px; border-radius: 6px;
+      cursor: pointer; min-width: 210px;
+    }
+    .mal-item:hover { border-color: var(--accent); }
+    .mal-item img { width: 38px; height: 54px; object-fit: cover; border-radius: 4px; }
+    .mal-item-title { font-size: 0.8rem; font-weight: 700; }
+
+    .lang-checks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 4px; }
+    .lang-checks label { display: flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; margin: 0; }
+    .lang-checks input { width: auto; }
+
+    .out-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Anime Admin • Bulk Generator</h1>
+
+  <!-- 1. Jikan Auto-Fill -->
+  <div class="panel">
+    <h2>1. Auto-Fill Metadata (MyAnimeList API)</h2>
+    <div class="search-bar">
+      <input type="text" id="malQuery" placeholder="Type anime name (e.g., Jujutsu Kaisen)..." />
+      <button type="button" onclick="searchMAL()">Search</button>
+    </div>
+    <div class="mal-results" id="malResults"></div>
+  </div>
+
+  <!-- 2. Anime Details -->
+  <div class="panel">
+    <h2>2. Anime Details</h2>
+    <div class="row row-3">
+      <div>
+        <label>Anime ID (URL Slug)</label>
+        <input type="text" id="animeId" placeholder="naruto-shippuden" />
+      </div>
+      <div>
+        <label>Main Title (English)</label>
+        <input type="text" id="animeTitle" placeholder="Naruto Shippuden" />
+      </div>
+      <div>
+        <label>Alt Title (Romaji / Search Keyword)</label>
+        <input type="text" id="altTitle" placeholder="Naruto: Shippuuden" />
+      </div>
+    </div>
+
+    <div class="row row-3">
+      <div>
+        <label>Poster Image URL</label>
+        <input type="text" id="posterUrl" placeholder="https://cdn.myanimelist.net/..." />
+      </div>
+      <div>
+        <label>Type</label>
+        <select id="animeType">
+          <option value="Series">Series</option>
+          <option value="Movie">Movie</option>
+        </select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="animeStatus">
+          <option value="Completed">Completed</option>
+          <option value="Ongoing">Ongoing</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Available Languages (Auto-checked when links are pasted below)</label>
+        <div class="lang-checks">
+          <label><input type="checkbox" value="Hindi" id="chkHindi" /> Hindi</label>
+          <label><input type="checkbox" value="Tamil" id="chkTamil" /> Tamil</label>
+          <label><input type="checkbox" value="Telugu" id="chkTelugu" /> Telugu</label>
+          <label><input type="checkbox" value="Sub" id="chkSub" /> Sub</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Synopsis</label>
+        <textarea id="synopsis" rows="2" placeholder="Short description..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Bulk Episode Links -->
+  <div class="panel">
+    <h2>3. Bulk Episode Links (One Embed URL Per Line)</h2>
+    <div class="row row-2">
+      <div>
+        <label>Starting Episode Number</label>
+        <input type="number" id="startEp" value="1" min="1" />
+      </div>
+      <div>
+        <label>Your Domain (For Sitemap XML)</label>
+        <input type="text" id="siteDomain" value="https://yourdomain.pages.dev" />
+      </div>
+    </div>
+
+    <div class="row row-2">
+      <div>
+        <label>Hindi • Server 1 URLs (Line 1 = Start Ep)</label>
+        <textarea id="urlsHindi1" rows="5" placeholder="https://embed.com/ep1&#10;https://embed.com/ep2"></textarea>
+      </div>
+      <div>
+        <label>Hindi • Server 2 Backup URLs (Optional)</label>
+        <textarea id="urlsHindi2" rows="5" placeholder="https://backup.com/ep1&#10;https://backup.com/ep2"></textarea>
+      </div>
+    </div>
+
+    <div class="row row-3">
+      <div>
+        <label>Tamil URLs (Optional)</label>
+        <textarea id="urlsTamil" rows="4" placeholder="https://embed.com/tamil-ep1"></textarea>
+      </div>
+      <div>
+        <label>Telugu URLs (Optional)</label>
+        <textarea id="urlsTelugu" rows="4" placeholder="https://embed.com/telugu-ep1"></textarea>
+      </div>
+      <div>
+        <label>Eng Sub URLs (Optional)</label>
+        <textarea id="urlsSub" rows="4" placeholder="https://embed.com/sub-ep1"></textarea>
+      </div>
+    </div>
+
+    <button type="button" style="width: 100%; padding: 12px; font-size: 1rem;" onclick="generateCode()">
+      Generate data.js & Sitemap Code
+    </button>
+  </div>
+
+  <!-- 4. Generated Outputs -->
+  <div class="panel">
+    <div class="out-header">
+      <h2 style="border:none; margin:0;">4. Copy into data.js (Inside animeData array)</h2>
+      <button type="button" class="copy-btn" onclick="copyText('outputData', this)">Copy data.js</button>
+    </div>
+    <textarea id="outputData" rows="12" readonly></textarea>
+  </div>
+
+  <div class="panel">
+    <div class="out-header">
+      <h2 style="border:none; margin:0;">5. Copy into sitemap.xml (Before &lt;/urlset&gt;)</h2>
+      <button type="button" class="copy-btn" onclick="copyText('outputSitemap', this)">Copy Sitemap</button>
+    </div>
+    <textarea id="outputSitemap" rows="6" readonly></textarea>
+  </div>
+
+  <script>
+    document.getElementById("animeTitle").addEventListener("input", (e) => {
+      const slug = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      document.getElementById("animeId").value = slug;
+    });
+
+    async function searchMAL() {
+      const q = document.getElementById("malQuery").value.trim();
+      if (!q) return;
+      const box = document.getElementById("malResults");
+      box.innerHTML = "<div style='color:#a4b0be; font-size:0.85rem;'>Searching...</div>";
+
+      try {
+        const res = await fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=5`);
+        const json = await res.json();
+        box.innerHTML = "";
+
+        json.data.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "mal-item";
+          const title = item.title_english || item.title;
+          card.innerHTML = `
+            <img src="${item.images.webp.image_url}" alt="" />
+            <div class="mal-item-title">${title}</div>
+          `;
+          card.onclick = () => {
+            document.getElementById("animeTitle").value = title;
+            document.getElementById("altTitle").value = item.title;
+            document.getElementById("animeId").value = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+            document.getElementById("posterUrl").value = item.images.webp.large_image_url || item.images.webp.image_url;
+            document.getElementById("animeType").value = item.type === "Movie" ? "Movie" : "Series";
+            document.getElementById("animeStatus").value = item.airing ? "Ongoing" : "Completed";
+            document.getElementById("synopsis").value = (item.synopsis || "").replace(/\s+/g, " ").trim();
+          };
+          box.appendChild(card);
+        });
+      } catch (err) {
+        box.innerHTML = "<div style='color:#ff4757; font-size:0.85rem;'>Failed to fetch from MAL.</div>";
+      }
+    }
+
+    function parseLines(id) {
+      return document.getElementById(id).value
+        .split("\n")
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+    }
+
+    function generateCode() {
